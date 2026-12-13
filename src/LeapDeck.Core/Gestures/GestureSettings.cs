@@ -6,7 +6,11 @@ public sealed record GestureSettings
     public double StillSpeedMmPerSecond { get; init; } = 90;
     public double ReopenCooldownSeconds { get; init; } = 1.5;
     public double HandLostSeconds { get; init; } = 0.5;
+    public double OpenPalmMaxGrab { get; init; } = 0.3;
+    public double OpenPalmMaxPinch { get; init; } = 0.4;
+    public double PalmDownMaxNormalY { get; init; } = -0.6;
     public double GrabOn { get; init; } = 0.95;
+    public double FistReleaseGrab { get; init; } = 0.5;
     public double PinchOn { get; init; } = 0.8;
     public double PinchOff { get; init; } = 0.5;
     public double PinchMaxGrab { get; init; } = 0.7;

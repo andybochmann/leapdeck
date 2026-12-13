@@ -80,6 +80,15 @@ public class GestureMachineTests
     }
 
     [Fact]
+    public void PalmDownThreshold_IsASetting()
+    {
+        var tilted = Hand(normalY: -0.5f);
+        Assert.DoesNotContain("Opened", Names(new Driver().Feed(For(1.0, tilted))));
+        var relaxed = new Driver(new GestureSettings { PalmDownMaxNormalY = -0.4 });
+        Assert.Contains("Opened", Names(relaxed.Feed(For(1.0, tilted))));
+    }
+
+    [Fact]
     public void Pinch_SelectsAfterConfirm()
     {
         var driver = new Driver();

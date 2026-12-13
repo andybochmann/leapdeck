@@ -9,10 +9,6 @@ public readonly record struct GestureStep(GestureState State, IReadOnlyList<Gest
 
 public static class GestureMachine
 {
-    private const double RelaxedMaxGrab = 0.5;
-    private const double OpenPalmMaxGrab = 0.3;
-    private const double OpenPalmMaxPinch = 0.4;
-    private const double PalmDownMaxNormalY = -0.6;
     private static readonly PanelPoint Centre = new(0.5, 0.5);
     private static readonly IReadOnlyList<GestureEvent> NoEvents = [];
 
@@ -40,7 +36,7 @@ public static class GestureMachine
     {
         if (hand is null)
             return new(idle with { StillSince = null }, NoEvents);
-        var latched = idle.FistLatched && hand.Grab >= RelaxedMaxGrab;
+        var latched = idle.FistLatched && hand.Grab >= s.FistReleaseGrab;
         if (IsFist(hand, s) && !latched)
             return new(new Scrolling(hand.Palm.Y, idle.CooldownUntil), NoEvents);
         if (!IsOpenPalm(hand, s) || now < idle.CooldownUntil)
@@ -123,8 +119,8 @@ public static class GestureMachine
         hand.Pinch > s.PinchOn && hand.Grab < s.PinchMaxGrab;
 
     private static bool IsOpenPalm(HandFrame hand, GestureSettings s) =>
-        hand.Grab < OpenPalmMaxGrab && hand.Pinch < OpenPalmMaxPinch
-        && hand.PalmNormalY < PalmDownMaxNormalY && hand.SpeedMmPerSecond < s.StillSpeedMmPerSecond;
+        hand.Grab < s.OpenPalmMaxGrab && hand.Pinch < s.OpenPalmMaxPinch
+        && hand.PalmNormalY < s.PalmDownMaxNormalY && hand.SpeedMmPerSecond < s.StillSpeedMmPerSecond;
 
     private static double Clamp01(double value) => Math.Clamp(value, 0, 1);
 
