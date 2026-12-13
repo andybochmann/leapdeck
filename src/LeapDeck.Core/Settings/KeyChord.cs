@@ -1,3 +1,5 @@
+using LeapDeck.Core.Overlay;
+
 namespace LeapDeck.Core.Settings;
 
 public sealed record KeyChord(IReadOnlyList<ushort> VirtualKeys)
@@ -28,6 +30,13 @@ public sealed record KeyChord(IReadOnlyList<ushort> VirtualKeys)
         error = null;
         return new KeyChord([.. keys.OrderBy(k => Modifiers.Contains(k) ? 0 : 1)]);
     }
+
+    public static KeyChord ForMedia(MediaCommand command) => new([Names[command switch
+    {
+        MediaCommand.Previous => "MediaPrevious",
+        MediaCommand.Next => "MediaNext",
+        _ => "MediaPlayPause",
+    }]]);
 
     private static Dictionary<string, ushort> BuildNames()
     {

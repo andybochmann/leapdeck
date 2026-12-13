@@ -20,11 +20,10 @@ jobs:
           global-json-file: global.json
       - run: dotnet build -warnaserror
       - run: dotnet test
-      - name: Publish a self-contained exe
+      - name: Publish a framework-dependent exe
         run: >
-          dotnet publish src/LeapDeck.App -c Release -r win-x64 --self-contained true
-          -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
-          -p:EnableCompressionInSingleFile=true -p:DebugType=none
+          dotnet publish src/LeapDeck.App -c Release -r win-x64 --self-contained false
+          -p:PublishSingleFile=true -p:DebugType=none
           "-p:Version=$($env:TAG.TrimStart('v'))" -o publish
       - name: Zip
         run: |

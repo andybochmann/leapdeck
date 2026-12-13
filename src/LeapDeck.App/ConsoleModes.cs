@@ -48,12 +48,10 @@ internal static class ConsoleModes
         Console.WriteLine(Invariant($"frames: {frames}, frames per second: {(seconds > 0 ? (frames - 1) / seconds : 0):F1}"));
     }
 
-    public static async Task CheckPlatformAsync(int? activateIndex)
+    public static void CheckPlatform(int? activateIndex)
     {
         using (var volume = new MasterVolume())
             Console.WriteLine(Invariant($"volume: {volume.Get():F2}"));
-        var media = await MediaSession.CreateAsync();
-        Console.WriteLine($"now playing: {(media.Current is { } playing ? $"{playing.Title} - {playing.Artist}" : "nothing")}");
         var foreground = ForegroundApp.Current();
         Console.WriteLine($"foreground: {foreground.ProcessName ?? "(unknown)"}");
         var windows = WindowCatalog.List(foreground.Handle, 8);

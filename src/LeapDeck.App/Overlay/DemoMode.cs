@@ -11,7 +11,7 @@ using LeapDeck.Core.Settings;
 namespace LeapDeck.App.Overlay;
 
 /// <summary>--demo: shows the overlay with built-in sample data and moves the pointer along a script.
-/// It never reads the desktop's windows or media and never sends a command.</summary>
+/// It never reads the desktop's windows and never sends a command.</summary>
 internal static class DemoMode
 {
     private static readonly TimeSpan Duration = TimeSpan.FromSeconds(6);
@@ -42,7 +42,7 @@ internal static class DemoMode
         var tiles = ((SettingsResult.Ok)SettingsParser.Parse(DefaultSettings.Json)).Settings.TilesFor(null);
         var windows = SampleWindowTitles.Select(title => new WindowInfo(0, title, null)).ToList();
         var layout = PanelLayout.Create(tiles.Count, windows.Count);
-        return new PanelContent(layout, [.. tiles.Select(t => t.Label)], windows, new NowPlaying("Quiet Morning", "Sample Artist"), 0.42);
+        return new PanelContent(layout, [.. tiles.Select(t => t.Label)], windows, 0.42);
     }
 
     /// <summary>Over a tile, along the volume track, over a window, back to the centre.

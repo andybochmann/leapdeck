@@ -12,7 +12,6 @@ namespace LeapDeck.App;
 public sealed class AppController : IDisposable
 {
     private readonly MasterVolume _volume;
-    private readonly MediaSession _media;
     private readonly OverlayWindow _window = new();
     private readonly Stopwatch _clock = Stopwatch.StartNew();
     private AppSettings _settings;
@@ -24,12 +23,10 @@ public sealed class AppController : IDisposable
     private double _scrollCarry;
     private bool _paused;
 
-    public AppController(AppSettings settings, MasterVolume volume, MediaSession media)
+    public AppController(AppSettings settings, MasterVolume volume)
     {
         _settings = settings;
         _volume = volume;
-        _media = media;
-        _media.Changed += OnMediaChanged;
     }
 
     /// <summary>One line per opened, closed, pinch, tile and window.</summary>
@@ -64,11 +61,7 @@ public sealed class AppController : IDisposable
 
     public void ApplySettings(AppSettings settings) => _settings = settings;
 
-    public void Dispose()
-    {
-        _media.Changed -= OnMediaChanged;
-        _window.Close();
-    }
+    public void Dispose() => _window.Close();
 
     private void Handle(GestureEvent gestureEvent)
     {
@@ -123,7 +116,7 @@ public sealed class AppController : IDisposable
         _tiles = _settings.TilesFor(foreground.ProcessName);
         _windows = WindowCatalog.List(foreground.Handle, PanelLayout.MaxWindows);
         _layout = PanelLayout.Create(_tiles.Count, _windows.Count);
-        _window.View.Load(new PanelContent(_layout, [.. _tiles.Select(t => t.Label)], _windows, _media.Current, _volume.Get()));
+        _window.View.Load(new PanelContent(_layout, [.. _tiles.Select(t => t.Label)], _windows, _volume.Get()));
         _window.ShowAtBottomCentre();
         Logged?.Invoke($"opened over {foreground.ProcessName ?? "an unknown app"}");
     }
@@ -149,7 +142,8 @@ public sealed class AppController : IDisposable
                 _window.View.SetVolume(set.Level);
                 break;
             case OverlayCommand.SendMedia send:
-                SendMedia(send.Command);
+                Logged?.Invoke($"media {send.Command}");
+                KeySender.Send(KeyChord.ForMedia(send.Command));
                 break;
             case OverlayCommand.ActivateWindow activate:
                 ActivateWindow(activate.Index);
@@ -171,19 +165,6 @@ public sealed class AppController : IDisposable
             ActionFailed?.Invoke(error);
     }
 
-    private async void SendMedia(MediaCommand command)
-    {
-        Logged?.Invoke($"media {command}");
-        try
-        {
-            await _media.SendAsync(command);
-        }
-        catch (Exception ex)
-        {
-            Logged?.Invoke($"media {command} failed: {ex.Message}");
-        }
-    }
-
     private void ActivateWindow(int index)
     {
         var activated = WindowCatalog.Activate(_windows[index].Handle);
@@ -203,10 +184,4 @@ public sealed class AppController : IDisposable
         if (whole != 0)
             KeySender.Scroll(whole);
     }
-
-    private void OnMediaChanged() => _window.Dispatcher.BeginInvoke(() =>
-    {
-        if (_window.IsVisible)
-            _window.View.SetNowPlaying(_media.Current);
-    });
 }

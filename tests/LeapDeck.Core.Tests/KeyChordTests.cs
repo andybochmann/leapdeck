@@ -1,3 +1,4 @@
+using LeapDeck.Core.Overlay;
 using LeapDeck.Core.Settings;
 
 namespace LeapDeck.Core.Tests;
@@ -24,6 +25,15 @@ public class KeyChordTests
     {
         var chord = KeyChord.TryParse("MediaPlayPause", out _);
         Assert.Equal([0xB3], chord!.VirtualKeys);
+    }
+
+    [Theory]
+    [InlineData(MediaCommand.Previous, "MediaPrevious")]
+    [InlineData(MediaCommand.PlayPause, "MediaPlayPause")]
+    [InlineData(MediaCommand.Next, "MediaNext")]
+    public void ForMedia_SendsTheNamedMediaKey(MediaCommand command, string keyName)
+    {
+        Assert.Equal(KeyChord.TryParse(keyName, out _)!.VirtualKeys, KeyChord.ForMedia(command).VirtualKeys);
     }
 
     [Fact]

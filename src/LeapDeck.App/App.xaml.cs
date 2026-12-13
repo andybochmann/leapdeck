@@ -36,14 +36,14 @@ public partial class App : Application
         else if (args.Contains("--check-platform"))
         {
             ConsoleModes.AttachConsole();
-            await ConsoleModes.CheckPlatformAsync(int.TryParse(OptionValue(args, "--activate"), out var n) ? n : null);
+            ConsoleModes.CheckPlatform(int.TryParse(OptionValue(args, "--activate"), out var n) ? n : null);
         }
         else if (args.Contains("--demo"))
         {
             ConsoleModes.AttachConsole();
             await DemoMode.RunAsync(OptionValue(args, "--screenshot"));
         }
-        else if (await StartTrayAppAsync())
+        else if (StartTrayApp())
             return;
         Shutdown();
     }
@@ -62,7 +62,7 @@ public partial class App : Application
     }
 
     /// <summary>Returns false when another copy is already running or startup failed.</summary>
-    private async Task<bool> StartTrayAppAsync()
+    private bool StartTrayApp()
     {
         _instance = new Mutex(true, MutexName, out var firstInstance);
         if (!firstInstance)
@@ -75,7 +75,7 @@ public partial class App : Application
             _settings = new SettingsStore(SettingsPath);
             _tray = new TrayIcon(_settings.FilePath, LogPath);
             _tray.ExitRequested += Shutdown;
-            await StartTrackingAsync(_log, _settings, _tray);
+            StartTracking(_log, _settings, _tray);
             return true;
         }
         catch (Exception ex)
@@ -86,10 +86,10 @@ public partial class App : Application
         }
     }
 
-    private async Task StartTrackingAsync(AppLog log, SettingsStore settings, TrayIcon tray)
+    private void StartTracking(AppLog log, SettingsStore settings, TrayIcon tray)
     {
         _volume = new MasterVolume();
-        _controller = new AppController(settings.Current, _volume, await MediaSession.CreateAsync());
+        _controller = new AppController(settings.Current, _volume);
         Wire(log, settings, tray, _controller);
         if (settings.StartupError is { } error)
             ReportInvalidSettings(error);

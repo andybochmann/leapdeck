@@ -11,7 +11,7 @@ namespace LeapDeck.App.Overlay;
 
 /// <summary>What the panel shows while it is open.</summary>
 public sealed record PanelContent(PanelLayout Layout, IReadOnlyList<string> TileLabels,
-                                  IReadOnlyList<WindowInfo> Windows, NowPlaying? Playing, double Volume);
+                                  IReadOnlyList<WindowInfo> Windows, double Volume);
 
 /// <summary>Draws every element from the <see cref="PanelLayout"/> rects, so drawing and hit-testing agree.</summary>
 public partial class PanelView : UserControl
@@ -37,7 +37,7 @@ public partial class PanelView : UserControl
         Width = PointerSize, Height = PointerSize, StrokeThickness = 2.5,
         Stroke = Brushes.White, Fill = Frozen(Color.FromArgb(0x40, 0x6E, 0xA8, 0xFE)),
     };
-    private TextBlock _title = new(), _artist = new(), _volumeLabel = new();
+    private TextBlock _volumeLabel = new();
     private Border _volumeFill = new();
     private PanelLayout _layout = PanelLayout.Create(0, 0);
     private PanelTarget _hover = new PanelTarget.None();
@@ -50,7 +50,7 @@ public partial class PanelView : UserControl
         _targets.Clear();
         _layout = content.Layout;
         _hover = new PanelTarget.None();
-        AddMedia(content.Playing);
+        AddMedia();
         AddVolume(content.Volume);
         AddTiles(content.TileLabels);
         AddWindows(content.Windows);
@@ -66,12 +66,6 @@ public partial class PanelView : UserControl
         SetHighlight(_hover, false);
         SetHighlight(state.Hover, true);
         _hover = state.Hover;
-    }
-
-    public void SetNowPlaying(NowPlaying? playing)
-    {
-        _title.Text = playing?.Title ?? "Nothing playing";
-        _artist.Text = playing?.Artist ?? "";
     }
 
     public void SetVolume(double level)
@@ -100,15 +94,10 @@ public partial class PanelView : UserControl
         cell.BorderBrush = on ? AccentBrush : Brushes.Transparent;
     }
 
-    private void AddMedia(NowPlaying? playing)
+    private void AddMedia()
     {
-        _title = new TextBlock { FontSize = 16, FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis };
-        _artist = new TextBlock { Foreground = SecondaryText, TextTrimming = TextTrimming.CharacterEllipsis };
-        var info = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(14, 0, 14, 0) };
-        info.Children.Add(_title);
-        info.Children.Add(_artist);
-        Place(new Border { Child = info }, _layout.MediaInfo, 0);
-        SetNowPlaying(playing);
+        var label = new TextBlock { Text = "Media", FontSize = 13, Foreground = SecondaryText, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(14, 0, 14, 0) };
+        Place(new Border { Child = label }, _layout.MediaInfo, 0);
         foreach (var (command, rect) in _layout.MediaButtons)
             AddTarget(new PanelTarget.Media(command), rect, 0, Centred(MediaGlyphs[command], 22));
     }

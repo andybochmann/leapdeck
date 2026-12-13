@@ -9,7 +9,8 @@ fist and move it up or down to scroll.
 
 The panel has four parts:
 
-- **Media:** what is playing, with previous, play/pause and next.
+- **Media:** previous, play/pause and next. They send the media keys, so they
+  control whichever player Windows routes media keys to.
 - **Volume:** pinch the bar and move your hand sideways to set the master volume.
 - **Tiles:** up to 8 shortcuts. A tile sends a key combination or opens a
   program, file or URL. The tiles can differ per app.
@@ -28,11 +29,12 @@ original Leap Motion Controller, and Ultraleap Hyperion 6.2.
 
 - **Tried by hand and working:** hand tracking, opening the panel, pointing,
   pressing tiles, bringing a window to the front.
-- **Built, but only lightly tried:** the volume bar, the media buttons,
+- **Built, but only lightly tried:** the volume bar,
   switching windows from the panel, fist scrolling, reloading settings while
   running, reconnecting after the tracking service or the device goes away,
   and "Start with Windows".
-- **Not tried:** Windows 10, and newer Ultraleap cameras.
+- **Not tried:** the media buttons since they switched to media keys,
+  Windows 10, and newer Ultraleap cameras.
 
 Expect to tune the gesture settings to your hand and desk.
 
@@ -43,7 +45,9 @@ Expect to tune the gesture settings to your hand and desk.
   built with Hyperion 6.2. LeapDeck loads `LeapC.dll` from
   `%ProgramFiles%\Ultraleap\LeapSDK\lib\x64\`. The repository contains no
   Ultraleap files.
-- Windows 11, or Windows 10 version 2004 or later, x64.
+- Windows 11 or Windows 10, x64, with the .NET 10 Desktop Runtime. Windows 10
+  is limited to the versions .NET 10 supports; see Microsoft's
+  [list of supported Windows versions](https://learn.microsoft.com/dotnet/core/install/windows#supported-versions).
 - To build it yourself (not needed for the download): the .NET 10 SDK. A newer SDK alone is not enough, because
   `global.json` pins the build to .NET 10.
 
@@ -51,8 +55,10 @@ Expect to tune the gesture settings to your hand and desk.
 
 Get `LeapDeck-<version>-win-x64.zip` from the
 [Releases page](https://github.com/andybochmann/leapdeck/releases), unzip it
-anywhere, and run `LeapDeck.exe`. It needs no .NET install. It still needs
-Ultraleap's hand-tracking software (see Requirements).
+anywhere, and run `LeapDeck.exe`. The exe is about 330 KB. It needs the
+[.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0);
+if it is missing, Windows says so on the first start and offers the download.
+It also needs Ultraleap's hand-tracking software (see Requirements).
 
 The exe is not code-signed, so Windows SmartScreen shows "Windows protected
 your PC" the first time. Choose **More info**, then **Run anyway**. If you
@@ -70,13 +76,13 @@ dotnet test
 dotnet run --project src/LeapDeck.App
 ```
 
-To get a folder you can run without the SDK's `dotnet run`:
+To get the same single exe as the release:
 
 ```
-dotnet publish src/LeapDeck.App -c Release -r win-x64 --self-contained false
+dotnet publish src/LeapDeck.App -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:DebugType=none
 ```
 
-The app is in `src/LeapDeck.App/bin/Release/net10.0-windows10.0.19041.0/win-x64/publish/`.
+The app is `src/LeapDeck.App/bin/Release/net10.0-windows/win-x64/publish/LeapDeck.App.exe`.
 It needs the .NET 10 Desktop Runtime. Only one copy runs at a time; a second
 start exits at once.
 
@@ -93,7 +99,7 @@ These modes need no hand over the sensor:
 | `dotnet run --project src/LeapDeck.App -- --demo` | Shows the panel with sample data, moves the pointer over it for 6 seconds, and prints `focus kept: True` if the panel did not take focus. It sends nothing. |
 | `dotnet run --project src/LeapDeck.App -- --demo --screenshot docs/overlay.png` | The same, and saves an image of the panel first. |
 | `dotnet run --project src/LeapDeck.App -- --probe` | Prints hand data for 15 seconds, then the frame rate. Add `--sdk-path <folder>` to load `LeapC.dll` from another folder. |
-| `dotnet run --project src/LeapDeck.App -- --check-platform` | Prints the volume, what is playing, the foreground app, the open windows and the autostart state. |
+| `dotnet run --project src/LeapDeck.App -- --check-platform` | Prints the volume, the foreground app, the open windows and the autostart state. |
 
 ## Gestures
 
