@@ -1,0 +1,9 @@
+<Window x:Class="LeapDeck.App.Overlay.OverlayWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:overlay="clr-namespace:LeapDeck.App.Overlay"
+        Title="LeapDeck" WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        Topmost="True" ShowInTaskbar="False" ShowActivated="False" ResizeMode="NoResize"
+        SizeToContent="WidthAndHeight" Focusable="False">
+    <overlay:PanelView x:Name="View" x:FieldModifier="public" />
+</Window>
