@@ -14,7 +14,9 @@ internal static class LeapNative
     public const uint TimedOut = 0xE2010004;
     public const int ConnectionEvent = 1;
     public const int ConnectionLostEvent = 2;
+    public const int DeviceEvent = 3;
     public const int TrackingEvent = 0x100;
+    public const int DeviceLostEvent = 0x104;
     public const ulong BackgroundFramesPolicy = 1;
 
     private const int TrackingHandCount = 32;

@@ -102,6 +102,12 @@ public sealed class LeapConnection : IDisposable
                 LeapSetPolicyFlags(connection, BackgroundFramesPolicy, 0);
                 Report(TrackingStatus.Connected);
                 return true;
+            case DeviceEvent:
+                Report(TrackingStatus.Connected);
+                return true;
+            case DeviceLostEvent:
+                Report(TrackingStatus.NotConnected);
+                return true;
             case ConnectionLostEvent:
                 return false;
             case TrackingEvent:

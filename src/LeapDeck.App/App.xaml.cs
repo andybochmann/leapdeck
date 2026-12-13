@@ -70,11 +70,11 @@ public partial class App : Application
         _log = new AppLog(LogPath);
         LogUnhandledExceptions(_log);
         _log.Write("start");
-        _settings = new SettingsStore(SettingsPath);
-        _tray = new TrayIcon(_settings.FilePath, LogPath);
-        _tray.ExitRequested += Shutdown;
         try
         {
+            _settings = new SettingsStore(SettingsPath);
+            _tray = new TrayIcon(_settings.FilePath, LogPath);
+            _tray.ExitRequested += Shutdown;
             await StartTrackingAsync(_log, _settings, _tray);
             return true;
         }
