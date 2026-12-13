@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/LeapDeck.App/LeapDeck.App.csproj" />
+    <Project Path="src/LeapDeck.Core/LeapDeck.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/LeapDeck.Core.Tests/LeapDeck.Core.Tests.csproj" />
+  </Folder>
+</Solution>
