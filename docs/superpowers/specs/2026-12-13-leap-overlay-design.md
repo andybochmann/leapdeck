@@ -1,6 +1,11 @@
 # LeapDeck: a gesture overlay for the Leap Motion Controller
 
-Date: 2026-12-13. Status: draft, waiting for approval.
+> **Design record.** This document was written with an AI coding assistant before the
+> app was built, and is kept to show how the project was designed. The app has since
+> been implemented. Notes about commits and "the owner" describe the working process
+> at the time. For how to use LeapDeck, read the README.
+
+Date: 2026-12-13. Status: implemented.
 "LeapDeck" is a working name (builder's call, easy to change).
 
 ## Intent

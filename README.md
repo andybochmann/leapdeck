@@ -21,6 +21,21 @@ The panel never takes keyboard focus, so shortcuts go to the app you are using.
 LeapDeck is a personal project. It is not affiliated with or endorsed by
 Ultraleap.
 
+## Status
+
+This is a young project. It has been used on one setup: Windows 11, an
+original Leap Motion Controller, and Ultraleap Hyperion 6.2.
+
+- **Tried by hand and working:** hand tracking, opening the panel, pointing,
+  pressing tiles, bringing a window to the front.
+- **Built, but only lightly tried:** the volume bar, the media buttons,
+  switching windows from the panel, fist scrolling, reloading settings while
+  running, reconnecting after the tracking service or the device goes away,
+  and "Start with Windows".
+- **Not tried:** Windows 10, and newer Ultraleap cameras.
+
+Expect to tune the gesture settings to your hand and desk.
+
 ## Requirements
 
 - An original Leap Motion Controller or a newer Ultraleap hand-tracking camera.
@@ -28,8 +43,9 @@ Ultraleap.
   built with Hyperion 6.2. LeapDeck loads `LeapC.dll` from
   `%ProgramFiles%\Ultraleap\LeapSDK\lib\x64\`. The repository contains no
   Ultraleap files.
-- Windows 10 or 11, x64.
-- The .NET 10 SDK, to build.
+- Windows 11, or Windows 10 version 2004 or later, x64.
+- The .NET 10 SDK, to build. A newer SDK alone is not enough, because
+  `global.json` pins the build to .NET 10.
 
 ## Build and run
 
