@@ -2,7 +2,8 @@ using System.Runtime.InteropServices;
 
 namespace LeapDeck.App.Platform;
 
-/// <summary>Master volume of the default playback device, through IAudioEndpointVolume.</summary>
+/// <summary>Master volume of the current default playback device, through IAudioEndpointVolume.
+/// The device is looked up on every call, so a headset plugged in later is the one controlled.</summary>
 public sealed class MasterVolume : IDisposable
 {
     private const int RenderFlow = 0;
@@ -10,44 +11,59 @@ public sealed class MasterVolume : IDisposable
     private const int ClsCtxAll = 0x17;
     private static readonly Guid EndpointVolumeId = typeof(IAudioEndpointVolume).GUID;
 
-    private readonly IAudioEndpointVolume _endpoint;
+    private readonly IMMDeviceEnumerator _enumerator = (IMMDeviceEnumerator)new MMDeviceEnumerator();
 
-    public MasterVolume()
+    /// <summary>0..1, or 0 when there is no playback device.</summary>
+    public double Get()
     {
-        var enumerator = (IMMDeviceEnumerator)new MMDeviceEnumerator();
+        var endpoint = DefaultEndpoint();
+        if (endpoint is null)
+            return 0;
         try
         {
-            Check(enumerator.GetDefaultAudioEndpoint(RenderFlow, ConsoleRole, out var device));
-            try
-            {
-                var iid = EndpointVolumeId;
-                Check(device.Activate(ref iid, ClsCtxAll, 0, out _endpoint));
-            }
-            finally
-            {
-                Marshal.ReleaseComObject(device);
-            }
+            Check(endpoint.GetMasterVolumeLevelScalar(out var level));
+            return level;
         }
         finally
         {
-            Marshal.ReleaseComObject(enumerator);
+            Marshal.ReleaseComObject(endpoint);
         }
     }
 
-    /// <summary>0..1.</summary>
-    public double Get()
-    {
-        Check(_endpoint.GetMasterVolumeLevelScalar(out var level));
-        return level;
-    }
-
+    /// <summary>Does nothing when there is no playback device.</summary>
     public void Set(double level)
     {
-        var context = Guid.Empty;
-        Check(_endpoint.SetMasterVolumeLevelScalar((float)Math.Clamp(level, 0, 1), ref context));
+        var endpoint = DefaultEndpoint();
+        if (endpoint is null)
+            return;
+        try
+        {
+            var context = Guid.Empty;
+            Check(endpoint.SetMasterVolumeLevelScalar((float)Math.Clamp(level, 0, 1), ref context));
+        }
+        finally
+        {
+            Marshal.ReleaseComObject(endpoint);
+        }
     }
 
-    public void Dispose() => Marshal.ReleaseComObject(_endpoint);
+    public void Dispose() => Marshal.ReleaseComObject(_enumerator);
+
+    /// <summary>Null when no playback device is available. The caller releases the result.</summary>
+    private IAudioEndpointVolume? DefaultEndpoint()
+    {
+        if (_enumerator.GetDefaultAudioEndpoint(RenderFlow, ConsoleRole, out var device) < 0)
+            return null;
+        try
+        {
+            var iid = EndpointVolumeId;
+            return device.Activate(ref iid, ClsCtxAll, 0, out var endpoint) < 0 ? null : endpoint;
+        }
+        finally
+        {
+            Marshal.ReleaseComObject(device);
+        }
+    }
 
     private static void Check(int hresult) => Marshal.ThrowExceptionForHR(hresult);
 

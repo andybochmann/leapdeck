@@ -44,14 +44,13 @@ public sealed class AppController : IDisposable
         set
         {
             _paused = value;
-            if (!value)
-                return;
-            _gesture = GestureMachine.Initial;
-            _overlay = OverlayState.Closed;
-            _scrollCarry = 0;
-            _window.Hide();
+            if (value)
+                Reset(GestureMachine.Initial);
         }
     }
+
+    /// <summary>No more frames will arrive, so the lost-hand timer cannot close the overlay. Close it now.</summary>
+    public void OnTrackingLost() => Reset(GestureMachine.Initial);
 
     public void OnHands(IReadOnlyList<HandFrame> hands)
     {
@@ -79,7 +78,8 @@ public sealed class AppController : IDisposable
                 Scroll(scrolled.DeltaMm);
                 return;
             case GestureEvent.Opened:
-                Open();
+                if (!TryOpen())
+                    return;
                 break;
             case GestureEvent.PinchStarted:
                 Logged?.Invoke("pinch");
@@ -90,6 +90,31 @@ public sealed class AppController : IDisposable
             return;
         _window.Hide();
         Logged?.Invoke("closed");
+    }
+
+    /// <summary>On failure the machine closes with its reopen cooldown, so a failing open is not retried every frame.</summary>
+    private bool TryOpen()
+    {
+        try
+        {
+            Open();
+            return true;
+        }
+        catch (Exception ex)
+        {
+            Logged?.Invoke($"open failed: {ex}");
+            Reset(GestureMachine.Close(_gesture, _clock.Elapsed, _settings.Gestures).State);
+            ActionFailed?.Invoke("Could not open the panel. See the log for details.");
+            return false;
+        }
+    }
+
+    private void Reset(GestureState gesture)
+    {
+        _gesture = gesture;
+        _overlay = OverlayState.Closed;
+        _scrollCarry = 0;
+        _window.Hide();
     }
 
     private void Open()

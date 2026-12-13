@@ -61,7 +61,7 @@ public partial class App : Application
         base.OnExit(e);
     }
 
-    /// <summary>Returns false when another copy is already running.</summary>
+    /// <summary>Returns false when another copy is already running or startup failed.</summary>
     private async Task<bool> StartTrayAppAsync()
     {
         _instance = new Mutex(true, MutexName, out var firstInstance);
@@ -72,16 +72,31 @@ public partial class App : Application
         _log.Write("start");
         _settings = new SettingsStore(SettingsPath);
         _tray = new TrayIcon(_settings.FilePath, LogPath);
+        _tray.ExitRequested += Shutdown;
+        try
+        {
+            await StartTrackingAsync(_log, _settings, _tray);
+            return true;
+        }
+        catch (Exception ex)
+        {
+            _log.Write($"startup failed: {ex}");
+            MessageBox.Show($"LeapDeck could not start and will close. {ex.Message}", "LeapDeck", MessageBoxButton.OK, MessageBoxImage.Error);
+            return false;
+        }
+    }
+
+    private async Task StartTrackingAsync(AppLog log, SettingsStore settings, TrayIcon tray)
+    {
         _volume = new MasterVolume();
-        _controller = new AppController(_settings.Current, _volume, await MediaSession.CreateAsync());
-        Wire(_log, _settings, _tray, _controller);
-        if (_settings.StartupError is { } error)
+        _controller = new AppController(settings.Current, _volume, await MediaSession.CreateAsync());
+        Wire(log, settings, tray, _controller);
+        if (settings.StartupError is { } error)
             ReportInvalidSettings(error);
-        _connection = new LeapConnection(_settings.Current.LeapSdkPath);
+        _connection = new LeapConnection(settings.Current.LeapSdkPath);
         _connection.StatusChanged += status => Dispatcher.BeginInvoke(() => OnTrackingStatus(status));
         _connection.FrameReceived += OnFrame;
         _connection.Start();
-        return true;
     }
 
     private void Wire(AppLog log, SettingsStore settings, TrayIcon tray, AppController controller)
@@ -103,7 +118,6 @@ public partial class App : Application
             log.Write(paused ? "paused" : "resumed");
             controller.Paused = paused;
         };
-        tray.ExitRequested += Shutdown;
     }
 
     private void ReportInvalidSettings(string error)
@@ -116,6 +130,8 @@ public partial class App : Application
     {
         _log?.Write($"tracking: {status}");
         _tray?.SetConnected(status == TrackingStatus.Connected);
+        if (status == TrackingStatus.NotConnected)
+            _controller?.OnTrackingLost();
     }
 
     /// <summary>Polling thread. Drops a frame while the previous one still waits for the UI thread.</summary>
