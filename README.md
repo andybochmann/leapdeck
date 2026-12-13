@@ -44,8 +44,23 @@ Expect to tune the gesture settings to your hand and desk.
   `%ProgramFiles%\Ultraleap\LeapSDK\lib\x64\`. The repository contains no
   Ultraleap files.
 - Windows 11, or Windows 10 version 2004 or later, x64.
-- The .NET 10 SDK, to build. A newer SDK alone is not enough, because
+- To build it yourself (not needed for the download): the .NET 10 SDK. A newer SDK alone is not enough, because
   `global.json` pins the build to .NET 10.
+
+## Download
+
+Get `LeapDeck-<version>-win-x64.zip` from the
+[Releases page](https://github.com/andybochmann/leapdeck/releases), unzip it
+anywhere, and run `LeapDeck.exe`. It needs no .NET install. It still needs
+Ultraleap's hand-tracking software (see Requirements).
+
+The exe is not code-signed, so Windows SmartScreen shows "Windows protected
+your PC" the first time. Choose **More info**, then **Run anyway**. If you
+would rather not run an unsigned download, build it yourself as described
+below.
+
+If you turn on "Start with Windows" and later move the folder, turn it on
+again from the new location.
 
 ## Build and run
 

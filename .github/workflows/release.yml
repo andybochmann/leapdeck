@@ -1,0 +1,42 @@
+name: release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - run: dotnet build -warnaserror
+      - run: dotnet test
+      - name: Publish a self-contained exe
+        run: >
+          dotnet publish src/LeapDeck.App -c Release -r win-x64 --self-contained true
+          -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:EnableCompressionInSingleFile=true -p:DebugType=none
+          "-p:Version=$($env:TAG.TrimStart('v'))" -o publish
+      - name: Zip
+        run: |
+          Rename-Item publish/LeapDeck.App.exe LeapDeck.exe
+          Copy-Item README.md, LICENSE publish/
+          Compress-Archive -Path publish/* -DestinationPath "LeapDeck-$env:TAG-win-x64.zip"
+      # The release entry is normally written by hand right after the tag is pushed.
+      # If it does not exist yet, create a pre-release so the zip has somewhere to go.
+      - name: Attach the zip to the release
+        run: |
+          gh release view $env:TAG *> $null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create $env:TAG --verify-tag --prerelease --title $env:TAG --generate-notes
+          }
+          gh release upload $env:TAG "LeapDeck-$env:TAG-win-x64.zip" --clobber
